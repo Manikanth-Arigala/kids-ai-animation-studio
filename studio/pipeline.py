@@ -22,6 +22,7 @@ from .comfyui import ComfyUI
 from .config import load_settings, project_path
 from .memory import StoryMemory
 from .metadata import make_thumbnail, write_metadata
+from .motion import MotionClip, MotionGenerator
 from .models import Episode, Scene, load_episode
 from .storyboard import Storyboard, _font
 from .subtitles import write_srt
@@ -31,15 +32,17 @@ log = logging.getLogger(__name__)
 
 
 class Production:
-    def __init__(self, episode_file: str | Path, preview: bool = False):
+    def __init__(self, episode_file: str | Path, preview: bool = False, use_motion: bool = True):
         self.settings = load_settings()
         self.ep: Episode = load_episode(episode_file)
         self.preview = preview
+        self.use_motion = use_motion
         self.memory = StoryMemory(self.settings.database)
         self.out = self.settings.output_dir / self.ep.id
         self.out.mkdir(parents=True, exist_ok=True)
         self.storyboard = Storyboard(self.ep.storyboard) if self.ep.storyboard else None
         self.report: dict = {"episode": self.ep.id, "title": self.ep.title, "steps": {}}
+        self.motion: dict[int, MotionClip] = {}
 
     # ----------------------------------------------------------------- helpers
     def _step(self, name: str, fn, *args, **kwargs):
@@ -103,6 +106,30 @@ class Production:
             saved.append(f.name)
         return saved
 
+    def step_motion(self) -> dict:
+        """AI moving shots (Wan 2.2 in ComfyUI) for scenes that have a `motion:` block."""
+        shots = [s for s in self.ep.scenes if s.motion]
+        if not shots:
+            return {}
+        gen = MotionGenerator()
+        fps = int(self.settings.section("motion").get("fps", 24))
+        result = {}
+        for s in shots:
+            still = self.scene_image(s)
+            try:
+                video = gen.clip_for(s.id, still, s.motion, self.ep.characters, self.out / "motion")
+            except Exception as exc:  # one failed shot must not stop the episode
+                log.error("Scene %d moving shot failed, using camera animation instead: %s", s.id, exc)
+                result[s.id] = f"failed: {str(exc)[:200]}"
+                continue
+            if video is None:
+                result[s.id] = "camera animation (no ComfyUI)"
+                continue
+            frames = self.settings.cache_dir / "motion_frames" / f"{video.stem}_{_digest(video)}_{still.width}"
+            self.motion[s.id] = MotionClip(video, still.size, s.motion, frames, fps)
+            result[s.id] = f"{video.name} ({self.motion[s.id].duration:.1f}s, {s.motion.loop})"
+        return result
+
     def step_voices(self) -> int:
         cache = self.settings.cache_dir / "voices"
         generate_episode_voices(self.ep, cache)
@@ -124,7 +151,7 @@ class Production:
         mix_episode(ep, wav, a.get("music_volume", 0.16), a.get("sfx_volume", 0.55))
         fps = 12 if self.preview else v.get("fps", 24)
         renderer = EpisodeRenderer(ep, self.scene_image, width, height, fps,
-                                   v.get("transition_seconds", 0.6), v.get("burn_subtitles", True))
+                                   v.get("transition_seconds", 0.6), v.get("burn_subtitles", True), self.motion)
         out = self.out / f"{name}.mp4"
         renderer.render(out, wav, v.get("crf", 20), "veryfast" if self.preview else v.get("preset", "medium"),
                         max_seconds)
@@ -156,6 +183,8 @@ class Production:
                                                                   exclude_id=ep.id))
         self.report["characters"] = self._step("characters", self.step_characters)
         self._step("illustrations", self.step_illustrations)
+        if self.use_motion:
+            self.report["motion"] = self._step("motion", self.step_motion)
         self._step("voices", self.step_voices)
         self._step("subtitles", write_srt, ep, self.out / "subtitles.srt")
         v = self.settings.video
@@ -183,3 +212,8 @@ class Production:
         (self.out / "production_report.json").write_text(json.dumps(self.report, indent=2), encoding="utf-8")
         log.info("=== Finished: %s (%.1fs) - waiting for your approval ===", video, duration)
         return self.report
+
+
+def _digest(path: Path) -> str:
+    import hashlib
+    return hashlib.sha1(path.read_bytes()).hexdigest()[:8]

@@ -63,7 +63,7 @@ CREATE TABLE IF NOT EXISTS production_steps (
 """
 
 PIPELINE_STEPS = [
-    "script", "memory", "characters", "illustrations", "voices",
+    "script", "memory", "characters", "illustrations", "motion", "voices",
     "subtitles", "music_sfx", "animation", "assembly", "metadata", "thumbnail",
 ]
 

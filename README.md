@@ -37,6 +37,8 @@ kids-ai-animation-studio/
 │   ├── storyboard.py             ← splits/cleans storyboard, character refs + sheet
 │   ├── upscale.py                ← Real-ESRGAN 4x upscaling (Lanczos fallback)
 │   ├── comfyui.py                ← ComfyUI client: SDXL + IP-Adapter for new scenes
+│   ├── motion.py                 ← AI moving shots: Wan 2.2 image-to-video in ComfyUI (free, local)
+│   ├── motion_spec.py            ← the `motion:` block of a scene
 │   ├── voices.py                 ← Piper TTS voices, child pitch, timeline
 │   ├── audio.py                  ← original music + SFX synthesis, final mix
 │   ├── subtitles.py              ← .srt + burned-in caption graphics
@@ -144,7 +146,37 @@ pytest -q
 - **Voices**: in `assets/characters/characters.yaml` change `speaker_id` (0–903 for `en-us-libritts-high`), `pitch_semitones` and `length_scale` (speed).
 - **Music and SFX volume**: `config/settings.yaml` → `audio`.
 
-## 8. Optional now, needed in later steps
+## 8. AI moving shots (free, local: Wan 2.2 in ComfyUI)
+
+Five Episode 1 scenes have a `motion:` block: Leo walking in, the hair tug, the A lesson, the fist pump, and the friends ending.
+When ComfyUI is running, the pipeline turns each scene's picture into a 4–5 second clip in which the characters really move.
+The clip *starts from our picture of Leo and Mia*, so they stay on-model. The camera, subtitles and sparkles still play on top.
+If ComfyUI isn't running, or a shot fails, that scene simply uses the normal camera animation. The episode never breaks.
+
+**Hardware:** NVIDIA GPU with **8 GB VRAM or more** (RTX 3060 / 4060 class), 16 GB RAM (32 GB is better), and about 17 GB of disk for the models.
+A 5-second 1280x704 clip takes roughly 5–20 minutes on an 8 GB card. Clips are cached, so each shot is only generated once.
+On a smaller GPU, set `motion.width: 960` and `motion.height: 544` in `config/settings.yaml`.
+
+**Setup (once):**
+1. Install ComfyUI: the Windows portable build or the desktop app from https://www.comfy.org, or `git clone https://github.com/comfyanonymous/ComfyUI` and then `pip install -r requirements.txt`. Use a 2025 or later version, which includes the Wan 2.2 nodes.
+2. Download the three model files into ComfyUI's `models` folder (links are also in the [ComfyUI Wan 2.2 guide](https://docs.comfy.org/tutorials/video/wan/wan2_2)):
+
+   | File | Folder | Size |
+   |---|---|---|
+   | [wan2.2_ti2v_5B_fp16.safetensors](https://huggingface.co/Comfy-Org/Wan_2.2_ComfyUI_Repackaged/resolve/main/split_files/diffusion_models/wan2.2_ti2v_5B_fp16.safetensors) | `models/diffusion_models/` | 9.3 GB |
+   | [umt5_xxl_fp8_e4m3fn_scaled.safetensors](https://huggingface.co/Comfy-Org/Wan_2.1_ComfyUI_repackaged/resolve/main/split_files/text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors) | `models/text_encoders/` | 6.3 GB |
+   | [wan2.2_vae.safetensors](https://huggingface.co/Comfy-Org/Wan_2.2_ComfyUI_Repackaged/resolve/main/split_files/vae/wan2.2_vae.safetensors) | `models/vae/` | 1.3 GB |
+
+3. Start ComfyUI (`python main.py`, or run the portable/desktop app) and leave it running.
+4. Run `python -m studio.cli check`. ComfyUI and the three Wan files should show `OK`.
+5. Produce the episode again: `python -m studio.cli produce episodes/ep001_alphabet_adventure.yaml`.
+   Use `--no-motion` to skip moving shots, for example to test dialogue changes quickly.
+
+**Your own clips:** made a clip some other way (in the ComfyUI app, or with a free online tool)? Add `clip: path/to/clip.mp4` under that scene's `motion:` block and it is used as-is.
+**Writing motion prompts:** describe *movement only* (who moves, how), keep it to one action, and say "static camera".
+The look comes from the picture. Prompts that describe new clothes or new characters cause drift.
+
+## 9. Optional now, needed in later steps
 
 ```bash
 # Ollama (script generation)  https://ollama.com
@@ -164,4 +196,6 @@ python -m studio.cli generate --channel education --topic "numbers 1 to 5"
 | `Piper voice ... not found` | `python scripts/download_models.py` |
 | `Real-ESRGAN unavailable` warning | Fine. Lanczos is used instead. For sharper output: `pip install torch spandrel` |
 | Rendering is slow | Use `--preview`, or set `preset: veryfast` in `config/settings.yaml` |
+| A moving shot looks wrong | Change its `prompt` or `seed` in the episode file, or remove its `motion:` block. The other shots stay cached |
+| `ComfyUI workflow failed` | Run `python -m studio.cli check`: the Wan file names must match `config/settings.yaml` → `motion.models` |
 | Voices sound wrong | Try other `speaker_id` values in `characters.yaml`, then delete `cache/voices/` |

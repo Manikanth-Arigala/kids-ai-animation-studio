@@ -58,8 +58,9 @@ This is the "first task" analysis: the recommended architecture, which tools are
 | Better voices (later) | Kokoro-82M, F5-TTS / XTTS-v2 voice cloning | Free models (check each licence for commercial use) | Kokoro: CPU OK. F5/XTTS: GPU recommended | Planned upgrade |
 | Subtitles | Generated from the script with exact timings | Free | Any | ✅ `.srt` + burned-in captions |
 | Music and SFX | Synthesised in NumPy (original, royalty-free) | Free | Any | ✅ working. Swap in your own tracks any time |
-| AI character motion (optional) | **Wan 2.2 TI2V-5B** in ComfyUI | Free (Apache-2.0) | Fits **8 GB VRAM** with ComfyUI offloading; 720p clips take minutes each | Planned (step 3) |
+| AI character motion (moving shots) | **Wan 2.2 TI2V-5B** in ComfyUI | Free (Apache-2.0) | Fits **8 GB VRAM** with ComfyUI offloading; 720p clips take minutes each | ✅ built (`motion.py`): 5 shots in Episode 1, used automatically when ComfyUI runs |
 | | Wan 2.2 14B I2V | Free | 16–24 GB VRAM (or quantised GGUF on 12–16 GB) | Best quality; rent a GPU if needed |
+| | MiniMax H3 (open weights) | Free to download; licence excludes US/EU/UK/Korea and companies over US$20M revenue | Runs on an RTX 3060 with heavy offloading (slow) | Possible later alternative |
 | | **LTX-2 / LTX-2.3** | Free (open weights; check the licence for revenue limits) | NVIDIA's guide: **16 GB VRAM min** (RTX 5070 Ti+), 64 GB RAM | Planned alternative |
 | Video assembly | **FFmpeg** | Free | Any | ✅ working |
 | MoviePy | MoviePy | Free | Any | Not used: piping frames straight into FFmpeg is faster and uses less memory |
@@ -110,7 +111,7 @@ Consistency is built up in layers. Each layer catches what the one before it mis
 | 7 | Timeline from the real audio lengths | `voices.py` | ✅ |
 | 8 | Subtitles (.srt + burned-in, colour-coded per speaker) | `subtitles.py` | ✅ |
 | 9 | Music + SFX, music ducked under dialogue | `audio.py` | ✅ |
-| 10 | Animation: camera follows the speaker, eased moves, push-ins, shake, sparkles, cross-fades. *Later:* selected shots replaced by Wan 2.2 / LTX clips with character motion | `animate.py` | ✅ 2.5D camera animation |
+| 10 | Animation: camera follows the speaker, eased moves, push-ins, shake, sparkles, cross-fades. Action shots get real character motion from Wan 2.2 image-to-video, generated *from the approved scene picture* | `animate.py`, `motion.py` | ✅ 2.5D camera animation; moving shots run when ComfyUI is available |
 | 11 | Assembly to H.264 MP4 1080p + vertical 9:16 Short | `animate.py` (FFmpeg) | ✅ |
 | 12 | YouTube title, description with chapters, tags | `metadata.py` | ✅ |
 | 13 | Thumbnail | `metadata.py` | ✅ |
@@ -120,7 +121,7 @@ Consistency is built up in layers. Each layer catches what the one before it mis
 
 1. **Episode 1 demo**: this pull request.
 2. **ComfyUI on your PC**: generate new scenes for Episode 2 with IP-Adapter, then train the Leo and Mia LoRAs.
-3. **Character motion**: blinking, lip-sync-style mouth movement and gestures via Wan 2.2 image-to-video on chosen shots, plus (optionally) a cut-out rig for the talking shots.
+3. **Character motion**: ✅ Wan 2.2 moving shots are built. Next: test them on your GPU, tune the prompts, then add lip-sync for the talking shots.
 4. **Ollama script generation** end to end, plus the Stories channel with its own character bibles.
 5. **Better voices** (Kokoro / F5-TTS), real music library, intro and outro jingles.
 6. **Batch scheduler** for 4 videos a day; optional YouTube upload *after* approval.

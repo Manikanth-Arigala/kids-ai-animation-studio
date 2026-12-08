@@ -48,12 +48,21 @@ def cmd_check(_: argparse.Namespace) -> int:
         except Exception:
             ok = False
         print(f"[{_ok(ok)}] {name} at {host} (optional for Episode 1)")
+        if name == "ComfyUI" and ok:
+            models = s.section("motion").get("models", {})
+            for folder, key in (("diffusion_models", "unet"), ("text_encoders", "clip"), ("vae", "vae")):
+                try:
+                    with urllib.request.urlopen(f"{host}/models/{folder}", timeout=5) as r:
+                        present = models.get(key) in json.loads(r.read())
+                except Exception:
+                    present = False
+                print(f"   [{_ok(present)}] Wan 2.2 moving shots: {folder}/{models.get(key)}")
     return 0
 
 
 def cmd_produce(a: argparse.Namespace) -> int:
     from .pipeline import Production
-    report = Production(a.episode, preview=a.preview).run(max_seconds=a.seconds, make_short=not a.no_short)
+    report = Production(a.episode, preview=a.preview, use_motion=not a.no_motion).run(max_seconds=a.seconds, make_short=not a.no_short)
     print(json.dumps(report, indent=2))
     return 0
 
@@ -96,6 +105,7 @@ def main(argv: list[str] | None = None) -> int:
     pr.add_argument("--preview", action="store_true", help="fast low-res render (960x540, 12 fps)")
     pr.add_argument("--seconds", type=float, help="only render the first N seconds")
     pr.add_argument("--no-short", action="store_true", help="skip the vertical YouTube Short")
+    pr.add_argument("--no-motion", action="store_true", help="skip AI moving shots (use camera animation only)")
     pr.set_defaults(fn=cmd_produce)
     g = sub.add_parser("generate")
     g.add_argument("--channel", choices=["education", "stories"], default="education")

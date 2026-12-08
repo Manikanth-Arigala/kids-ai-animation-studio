@@ -52,9 +52,10 @@ class ComfyUI:
             return False
 
     def upload_image(self, path: Path) -> str:
+        """Upload a PNG/JPG to ComfyUI's input folder and return the name to use in LoadImage."""
         boundary = uuid.uuid4().hex
         body = (f"--{boundary}\r\nContent-Disposition: form-data; name=\"image\"; filename=\"{path.name}\"\r\n"
-                f"Content-Type: image/png\r\n\r\n").encode() + path.read_bytes() + \
+                f"Content-Type: application/octet-stream\r\n\r\n").encode() + path.read_bytes() + \
                f"\r\n--{boundary}\r\nContent-Disposition: form-data; name=\"overwrite\"\r\n\r\ntrue\r\n--{boundary}--\r\n".encode()
         req = urllib.request.Request(f"{self.host}/upload/image", data=body,
                                      headers={"Content-Type": f"multipart/form-data; boundary={boundary}"})
@@ -107,24 +108,42 @@ class ComfyUI:
         return f"{style['prompt']}. {scene_description}. Characters - {looks}", style["negative_prompt"]
 
     # ------------------------------------------------------------------- run
+    def run_workflow(self, workflow: dict, timeout: float = 600) -> list[tuple[str, bytes]]:
+        """Queue an API-format workflow, wait for it, and return every output file as (filename, bytes)."""
+        prompt_id = self._post("/prompt", {"prompt": workflow, "client_id": self.client_id})["prompt_id"]
+        t0 = time.time()
+        while time.time() - t0 < timeout:
+            hist = self._get(f"/history/{prompt_id}")
+            if prompt_id in hist:
+                entry = hist[prompt_id]
+                status = entry.get("status", {})
+                if status.get("status_str") == "error":
+                    errors = [m[1] for m in status.get("messages", []) if m and m[0] == "execution_error"]
+                    detail = "; ".join(f"{e.get('node_type')}: {e.get('exception_message', '').strip()}" for e in errors)
+                    raise RuntimeError(f"ComfyUI workflow failed - {detail or json.dumps(status)[:500]}")
+                files = []
+                for node in entry.get("outputs", {}).values():
+                    for key in ("images", "videos", "gifs", "video"):
+                        for item in node.get(key, []) or []:
+                            if not isinstance(item, dict) or "filename" not in item:
+                                continue
+                            q = urllib.parse.urlencode({"filename": item["filename"],
+                                                        "subfolder": item.get("subfolder", ""),
+                                                        "type": item.get("type", "output")})
+                            with urllib.request.urlopen(f"{self.host}/view?{q}", timeout=300) as r:
+                                files.append((item["filename"], r.read()))
+                if files:
+                    return files
+                raise RuntimeError("ComfyUI finished but returned no output files")
+            time.sleep(3)
+        raise TimeoutError(f"ComfyUI did not finish within {timeout}s")
+
     def generate(self, scene_description: str, characters: list[str], reference_images: list[Path],
                  out_path: Path, seed: int | None = None, timeout: float = 600) -> Path:
         names = [self.upload_image(p) for p in reference_images]
         pos, neg = self.scene_prompt(scene_description, characters)
         seed = seed if seed is not None else random.randint(0, 2**31 - 1)
-        prompt_id = self._post("/prompt", {"prompt": self.build_workflow(pos, neg, names, seed),
-                                           "client_id": self.client_id})["prompt_id"]
-        t0 = time.time()
-        while time.time() - t0 < timeout:
-            hist = self._get(f"/history/{prompt_id}")
-            if prompt_id in hist:
-                for node in hist[prompt_id]["outputs"].values():
-                    for img in node.get("images", []):
-                        q = urllib.parse.urlencode({"filename": img["filename"], "subfolder": img["subfolder"],
-                                                    "type": img["type"]})
-                        with urllib.request.urlopen(f"{self.host}/view?{q}", timeout=60) as r:
-                            out_path.write_bytes(r.read())
-                        log.info("ComfyUI image saved: %s (seed %d)", out_path, seed)
-                        return out_path
-            time.sleep(2)
-        raise TimeoutError(f"ComfyUI did not finish within {timeout}s")
+        files = self.run_workflow(self.build_workflow(pos, neg, names, seed), timeout)
+        out_path.write_bytes(files[0][1])
+        log.info("ComfyUI image saved: %s (seed %d)", out_path, seed)
+        return out_path

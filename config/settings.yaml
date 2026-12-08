@@ -42,3 +42,17 @@ comfyui:
   cfg: 6.0
   width: 1344
   height: 768
+
+motion:                   # AI moving shots: Wan 2.2 TI2V-5B image-to-video in ComfyUI (free, local)
+  enabled: true           # false = always use 2.5D camera animation
+  width: 1280             # 1280x704 is the model's native 720p size; 960x544 is faster on small GPUs
+  height: 704
+  fps: 24
+  steps: 20
+  cfg: 5.0
+  shift: 8.0
+  timeout_seconds: 3600   # a 5 s clip can take 5-20 min on an 8 GB card
+  models:                 # file names inside ComfyUI/models/...
+    unet: wan2.2_ti2v_5B_fp16.safetensors          # diffusion_models/
+    clip: umt5_xxl_fp8_e4m3fn_scaled.safetensors   # text_encoders/
+    vae: wan2.2_vae.safetensors                    # vae/

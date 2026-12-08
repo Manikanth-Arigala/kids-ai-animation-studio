@@ -7,8 +7,8 @@ Turns still illustrations into moving shots, like a TV editor working with artwo
   * burned-in, colour-coded subtitles
 Frames are streamed straight into FFmpeg, so memory use stays low even for long episodes.
 
-When a GPU is available, individual shots can be replaced with true character motion from an
-image-to-video model (Wan 2.2 / LTX-Video in ComfyUI) - see docs/ARCHITECTURE.md.
+Scenes with an AI moving shot (studio/motion.py, Wan 2.2 in ComfyUI) use the clip's frames as the
+picture, so characters really move while the camera, subtitles and effects keep working on top.
 """
 from __future__ import annotations
 
@@ -106,12 +106,14 @@ def _star(size: int) -> Image.Image:
 
 class EpisodeRenderer:
     def __init__(self, ep: Episode, image_for_scene: Callable[[Scene], Image.Image],
-                 width: int, height: int, fps: int, transition: float = 0.6, subtitles: bool = True):
+                 width: int, height: int, fps: int, transition: float = 0.6, subtitles: bool = True,
+                 motion: dict | None = None):
         self.ep, self.w, self.h, self.fps = ep, width, height, fps
         self.aspect = width / height
         self.transition = transition
         self.subtitles = subtitles
         self.images = {s.id: image_for_scene(s) for s in ep.scenes}
+        self.motion = motion or {}  # scene id -> MotionClip (AI moving shot, same size as the scene picture)
         self.cams = {s.id: SceneCamera(s) for s in ep.scenes}
         self.star = _star(int(90 * width / 1920))
         self.total = ep.duration
@@ -127,6 +129,9 @@ class EpisodeRenderer:
         cx, cy, z = self.cams[scene.id].at(local)
         cam = (cx, cy, max(1.0, z * self.zoom_scale))
         img = self.images[scene.id]
+        clip = self.motion.get(scene.id)
+        if clip is not None and local >= clip.spec.start:
+            img = clip.frame_at(local - clip.spec.start)
         x0, y0, w, h = view_box(img.width, img.height, cam, self.aspect)
         for ln in scene.lines:
             if ln.effect == "shake" and 0 <= t - ln.start < 0.6:

@@ -8,6 +8,7 @@ from typing import Any
 import yaml
 
 from .config import project_path
+from .motion_spec import MotionSpec
 
 Camera = tuple[float, float, float]  # centre_x, centre_y, zoom  (0-1 panel coordinates)
 
@@ -33,6 +34,7 @@ class Scene:
     panel: int | None = None
     image: str | None = None
     image_prompt: str = ""
+    motion: Any = None  # MotionSpec (see studio/motion.py) - optional AI moving shot
     camera: Camera = (0.5, 0.5, 1.0)
     sfx: str | None = None
     # filled in by the timing step
@@ -104,6 +106,7 @@ def episode_from_dict(d: dict[str, Any], source: Path | None = None) -> Episode:
                 panel=s.get("panel"),
                 image=s.get("image"),
                 image_prompt=str(s.get("image_prompt", "")),
+                motion=MotionSpec.from_value(s.get("motion")),
                 camera=_cam(s.get("camera"), (0.5, 0.5, 1.0)),
                 sfx=s.get("sfx"),
             )

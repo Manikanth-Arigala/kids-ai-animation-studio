@@ -89,3 +89,44 @@ def test_subtitles_and_metadata(tmp_path: Path):
     assert len(meta["title"]) <= 100 and meta["made_for_kids"] and meta["privacy"] == "private"
     ch = chapters(ep)
     assert ch[0][0] == 0 and all(b[0] - a[0] >= 10 for a, b in zip(ch, ch[1:]))
+
+
+def test_motion_spec_and_wan_graph():
+    import json
+
+    import pytest
+
+    from studio.motion import build_wan22_i2v, wan_length
+    from studio.motion_spec import MotionSpec
+
+    ep = load_episode(EP)
+    shots = [s for s in ep.scenes if s.motion]
+    assert len(shots) == 5 and all(s.motion.prompt for s in shots)
+    assert wan_length(5, 24) == 121 and wan_length(9, 24) == 121 and (wan_length(2, 24) - 1) % 4 == 0
+    with pytest.raises(ValueError):
+        MotionSpec.from_value({"prompt": "x", "loop": "bounce"})
+    wf = build_wan22_i2v("still.png", "Leo waves", "blurry", 1280, 704, 121, 7)
+    types = {n["class_type"] for n in wf.values()}
+    assert {"UNETLoader", "CLIPLoader", "VAELoader", "Wan22ImageToVideoLatent", "KSampler", "SaveVideo"} <= types
+    for node in wf.values():  # every link points at an existing node
+        for v in node["inputs"].values():
+            if isinstance(v, list):
+                assert v[0] in wf
+    json.dumps(wf)
+
+
+def test_motion_clip_pingpong(tmp_path: Path):
+    import subprocess
+
+    from studio.motion import MotionClip
+    from studio.motion_spec import MotionSpec
+
+    video = tmp_path / "c.mp4"
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "lavfi", "-i", "testsrc=size=128x72:rate=24",
+                    "-t", "1", "-pix_fmt", "yuv420p", str(video)], check=True)
+    clip = MotionClip(video, (256, 144), MotionSpec(prompt="x", loop="pingpong"), tmp_path / "f")
+    n = len(clip.frames)
+    assert n == 24 and clip.frame_at(0.1).size == (256, 144)
+    assert clip.index_at(n / 24) == n - 2  # bounces back
+    hold = MotionClip(video, (256, 144), MotionSpec(prompt="x"), tmp_path / "f")
+    assert hold.index_at(10) == n - 1

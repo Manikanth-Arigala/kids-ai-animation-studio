@@ -6,6 +6,8 @@
 #             "image:" instead, pointing at a ComfyUI-generated illustration.
 #   camera  : starting camera [centre_x, centre_y, zoom] in 0-1 panel coordinates (zoom 1 = full frame)
 #   sfx     : sound effect played when the scene starts
+#   motion  : optional AI moving shot made from this scene's picture (Wan 2.2 in ComfyUI, free + local).
+#             Skipped automatically (camera animation only) when ComfyUI isn't running. See studio/motion.py.
 # Line fields
 #   speaker : leo | mia | narrator (must exist in assets/characters/characters.yaml)
 #   text    : what is said (also used for subtitles)
@@ -42,6 +44,10 @@ scenes:
 
   - id: 1
     name: Leo arrives at school
+    motion:
+      prompt: "Leo walks forward towards the camera with a cheeky, confident smile, his curly hair and backpack bounce with each step, children in the background walk into the school, leaves sway in the breeze"
+      seconds: 5
+      loop: hold
     panel: 2
     camera: [0.5, 0.5, 1.0]
     sfx: school_bell
@@ -63,6 +69,10 @@ scenes:
 
   - id: 3
     name: Leo teases Mia
+    motion:
+      prompt: "Leo grins and playfully tugs a lock of Mia's curly hair, Mia flinches and looks surprised, her pigtail bounces"
+      seconds: 4
+      loop: hold
     panel: 3
     camera: [0.5, 0.5, 1.0]
     lines:
@@ -91,6 +101,10 @@ scenes:
 
   - id: 6
     name: A for Apple
+    motion:
+      prompt: "Mia smiles and gestures towards the chalkboard while talking, Leo rests his chin on his hands and nods, both blink, gentle breathing, the apple drawing stays still"
+      seconds: 4
+      loop: pingpong
     panel: 5
     camera: [0.5, 0.5, 1.0]
     sfx: pop
@@ -105,6 +119,10 @@ scenes:
 
   - id: 7
     name: B for Ball
+    motion:
+      prompt: "Leo laughs with his eyes closed and pumps his fist in the air, Mia claps her hands happily"
+      seconds: 4
+      loop: hold
     panel: 6
     camera: [0.5, 0.5, 1.0]
     sfx: pop
@@ -142,6 +160,10 @@ scenes:
 
   - id: 10
     name: Friends
+    motion:
+      prompt: "Leo and Mia laugh together arm in arm and sway happily side to side, Leo shakes his raised fist with joy, trees sway gently in the breeze"
+      seconds: 5
+      loop: pingpong
     panel: 9
     camera: [0.5, 0.5, 1.0]
     sfx: chime

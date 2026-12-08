@@ -167,7 +167,8 @@ class Production:
         short = self.short_episode() if make_short else None
         if short:
             sw, sh = (540, 960) if self.preview else (1080, 1920)
-            self.report["short"] = self._step("short", self.step_render, short, "short", sw, sh, 59.0).name
+            # YouTube Shorts can be up to 3 minutes long
+            self.report["short"] = self._step("short", self.step_render, short, "short", sw, sh, 180.0).name
 
         meta = self._step("metadata", write_metadata, ep, self.out)
         thumb_scene = next((s for s in ep.scenes if s.id == ep.thumbnail_scene), ep.scenes[len(ep.scenes) // 2])

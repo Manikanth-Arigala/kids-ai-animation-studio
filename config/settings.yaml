@@ -1,0 +1,44 @@
+# KIDS AI ANIMATION STUDIO - main settings
+# All paths are relative to the project root unless they start with / or a drive letter.
+
+paths:
+  output_dir: output              # finished episodes, one folder per episode
+  cache_dir: cache                # upscaled panels, voice clips (safe to delete)
+  models_dir: models              # Piper voices, upscaler weights
+  database: data/story_memory.db  # SQLite story memory
+
+video:
+  width: 1920
+  height: 1080
+  fps: 24
+  crf: 20                 # x264 quality: lower = better + bigger (18-23 is sensible)
+  preset: medium          # x264 speed: ultrafast ... veryslow
+  burn_subtitles: true    # also always writes a separate .srt file
+  transition_seconds: 0.6 # cross-fade between scenes
+
+audio:
+  sample_rate: 48000
+  music_volume: 0.16      # background music under dialogue (0-1)
+  sfx_volume: 0.55
+  line_gap_seconds: 0.5   # silence between two dialogue lines
+  scene_tail_seconds: 1.3 # breathing room at the end of each scene
+
+upscale:
+  enabled: true           # Real-ESRGAN anime upscaling (falls back to Lanczos if torch/weights missing)
+  model_file: RealESRGAN_x4plus_anime_6B.pth
+
+llm:
+  backend: ollama         # "ollama" (local, free) or "offline" (template-based, no LLM)
+  host: http://127.0.0.1:11434
+  model: qwen2.5:7b-instruct   # good JSON + story quality on 8 GB VRAM / 16 GB RAM. Alternatives: llama3.1:8b, gemma2:9b
+  temperature: 0.8
+
+comfyui:
+  host: http://127.0.0.1:8188
+  checkpoint: sd_xl_base_1.0.safetensors
+  ipadapter_model: ip-adapter-plus_sdxl_vit-h.safetensors
+  clip_vision_model: CLIP-ViT-H-14-laion2B-s32B-b79K.safetensors
+  steps: 30
+  cfg: 6.0
+  width: 1344
+  height: 768

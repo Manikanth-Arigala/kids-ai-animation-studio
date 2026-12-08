@@ -1,0 +1,72 @@
+# CHARACTER BIBLE
+# This file is the single source of truth for how every character looks and sounds.
+# Every image prompt, every voice clip and every new episode reads from here, which is
+# how Leo and Mia stay identical across scenes and episodes.
+#
+# reference_images: crops taken from the master storyboard (assets/reference/leo_mia_storyboard.png).
+#   panel = 1..9 (left-to-right, top-to-bottom), box = [left, top, right, bottom] in panel pixels
+#   (each panel is about 555 x 308 px). These crops are exported to output/<episode>/characters/
+#   and are the IP-Adapter references used by ComfyUI when we generate NEW scenes.
+
+style:
+  name: Premium minimalist 2.5D
+  prompt: >-
+    premium 3D cartoon render, soft 2.5D children's animation style, clean shapes,
+    big expressive eyes, soft studio lighting, warm pastel colours, gentle rim light,
+    shallow depth of field, professional children's television quality
+  negative_prompt: >-
+    realistic photo, uncanny, creepy, extra fingers, deformed hands, extra limbs,
+    text, watermark, logo, signature, blurry, low quality, harsh shadows, horror,
+    inconsistent outfit, different hairstyle
+
+characters:
+  leo:
+    name: Leo
+    age: 6
+    role: Mischievous boy who learns something new every episode
+    personality: cheeky, energetic, funny, secretly unsure about school, kind-hearted underneath
+    appearance: >-
+      six-year-old boy, big fluffy curly chestnut-brown hair, light warm skin, rosy cheeks,
+      large brown eyes, small nose, yellow short-sleeve t-shirt, dark grey trousers,
+      navy-blue backpack with straps over both shoulders
+    palette: {hair: "#7B4A26", shirt: "#F2C230", trousers: "#4A4646", backpack: "#1F3A6B", skin: "#F4C9A8"}
+    voice:
+      model: en-us-libritts-high
+      speaker_id: 238
+      length_scale: 0.95     # < 1 = faster, energetic
+      pitch_semitones: 3.5   # raise pitch so an adult TTS voice sounds like a 6-year-old
+    reference_images:
+      - {name: leo_walking, panel: 2, box: [80, 0, 300, 308]}
+      - {name: leo_arms_crossed, panel: 1, box: [0, 50, 200, 308]}
+      - {name: leo_sorry, panel: 4, box: [330, 30, 555, 310]}
+      - {name: leo_happy, panel: 8, box: [0, 90, 200, 313]}
+
+  mia:
+    name: Mia
+    age: 6
+    role: Clever, kind girl who teaches Leo
+    personality: intelligent, patient, friendly, brave enough to say when something is wrong
+    appearance: >-
+      six-year-old girl, curly chestnut-brown hair in two bouncy pigtails tied with yellow bows,
+      light warm skin, rosy cheeks, large brown eyes with lashes, yellow short-sleeve top,
+      purple dungarees (overalls)
+    palette: {hair: "#7B4A26", top: "#F2C230", overalls: "#7E57C2", bow: "#F7C600", skin: "#F4C9A8"}
+    voice:
+      model: en-us-libritts-high
+      speaker_id: 301
+      length_scale: 1.0
+      pitch_semitones: 2.0
+    reference_images:
+      - {name: mia_waving, panel: 1, box: [380, 85, 555, 308]}
+      - {name: mia_teaching, panel: 5, box: [0, 60, 240, 310]}
+      - {name: mia_serious, panel: 4, box: [0, 40, 260, 310]}
+      - {name: mia_happy, panel: 8, box: [400, 90, 553, 313]}
+
+  narrator:
+    name: Narrator
+    role: Warm storyteller voice
+    voice:
+      model: en-us-lessac-medium
+      speaker_id: 0
+      length_scale: 1.05
+      pitch_semitones: 0.0

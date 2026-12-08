@@ -1,0 +1,21 @@
+# Core (required) - all free and open source
+pyyaml>=6.0
+numpy>=1.26
+pillow>=10.0
+opencv-python-headless>=4.8   # storyboard clean-up (inpainting)
+piper-tts>=1.2                # offline text-to-speech voices
+streamlit>=1.36               # dashboard
+
+# Optional: AI upscaling with Real-ESRGAN (much sharper 1080p from small images).
+# Without these the pipeline falls back to Lanczos resizing.
+# NVIDIA GPU users: install torch from https://pytorch.org first to get the CUDA build.
+torch>=2.2
+spandrel>=0.3
+
+# Testing
+pytest>=8.0
+
+# Not Python packages (install separately - see README):
+#   FFmpeg      (required)  https://ffmpeg.org
+#   Ollama      (optional)  https://ollama.com        - story/script generation
+#   ComfyUI     (optional)  https://www.comfy.org     - new scene illustrations from Episode 2

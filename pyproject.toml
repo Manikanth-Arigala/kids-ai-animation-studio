@@ -1,0 +1,9 @@
+[project]
+name = "kids-ai-animation-studio"
+version = "0.1.0"
+description = "AI-powered children's animation production pipeline (local, free tools)"
+requires-python = ">=3.10"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

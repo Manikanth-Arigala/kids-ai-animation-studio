@@ -1,0 +1,175 @@
+# EPISODE 1 - production script
+# Every new episode (hand-written or produced by the story generator) uses this same format.
+#
+# Scene fields
+#   panel   : which storyboard panel (1-9) is the scene's illustration. Later episodes use
+#             "image:" instead, pointing at a ComfyUI-generated illustration.
+#   camera  : starting camera [centre_x, centre_y, zoom] in 0-1 panel coordinates (zoom 1 = full frame)
+#   sfx     : sound effect played when the scene starts
+#   motion  : optional AI moving shot made from this scene's picture (Wan 2.2 in ComfyUI, free + local).
+#             Skipped automatically (camera animation only) when ComfyUI isn't running. See studio/motion.py.
+# Line fields
+#   speaker : leo | mia | narrator (must exist in assets/characters/characters.yaml)
+#   text    : what is said (also used for subtitles)
+#   focus   : camera target while this line plays [centre_x, centre_y, zoom]
+#   sfx     : sound effect played when the line starts
+#   effect  : optional visual effect: shake | sparkle
+
+id: ep001
+channel: education
+title: "Leo Meets Mia – The Alphabet Adventure"
+episode_number: 1
+storyboard: assets/reference/leo_mia_storyboard.png
+educational_topics: [alphabet, letter A, letter B, letter C, phonics]
+lesson: "Pulling hair hurts. Say sorry when you hurt someone, and friends help each other learn."
+characters: [leo, mia]
+locations: [school entrance, classroom]
+plot: >-
+  On his first day, cheeky Leo meets kind Mia and pulls her curly hair. Mia tells him it hurts,
+  Leo says sorry and admits he does not know his letters. Mia teaches him A for Apple,
+  B for Ball and C for Cat. Leo remembers all three and the two become friends.
+music: playful
+thumbnail_text: "Leo learns A B C!"
+thumbnail_scene: 9
+short_scenes: [6, 7, 8, 9]   # these scenes are re-cut into a vertical YouTube Short
+
+scenes:
+  - id: 0
+    name: Title
+    panel: 1
+    camera: [0.5, 0.5, 1.0]
+    sfx: chime
+    lines:
+      - {speaker: narrator, text: "Leo and Mia! Episode one. The Alphabet Adventure!", focus: [0.5, 0.45, 1.12]}
+
+  - id: 1
+    name: Leo arrives at school
+    motion:
+      prompt: "Leo walks forward towards the camera with a cheeky, confident smile, his curly hair and backpack bounce with each step, children in the background walk into the school, leaves sway in the breeze"
+      seconds: 5
+      loop: hold
+    panel: 2
+    camera: [0.5, 0.5, 1.0]
+    sfx: school_bell
+    lines:
+      - {speaker: narrator, text: "It was the first day of school, and Leo walked in like he owned the place.", focus: [0.55, 0.5, 1.05]}
+      - {speaker: leo, text: "School? Pfff. I already know everything. Who needs letters anyway?", focus: [0.32, 0.42, 1.55]}
+      - {speaker: narrator, text: "Leo did not like studying. Not one little bit.", focus: [0.4, 0.5, 1.2]}
+      - {speaker: leo, text: "Letters are boring. I would rather play ball all day!", focus: [0.3, 0.45, 1.45]}
+
+  - id: 2
+    name: Leo meets Mia
+    panel: 1
+    camera: [0.5, 0.55, 1.0]
+    lines:
+      - {speaker: narrator, text: "In the playground, a girl with curly pigtails and a yellow bow waved at him.", focus: [0.75, 0.6, 1.3]}
+      - {speaker: mia, text: "Hi! I'm Mia. Are you new here? You can sit with me!", focus: [0.84, 0.6, 1.85]}
+      - {speaker: leo, text: "Hmm. Maybe. If you're not boring.", focus: [0.17, 0.58, 1.85]}
+      - {speaker: mia, text: "I'm not boring! I love learning new things.", focus: [0.84, 0.6, 1.85]}
+
+  - id: 3
+    name: Leo teases Mia
+    motion:
+      prompt: "Leo grins and playfully tugs a lock of Mia's curly hair, Mia flinches and looks surprised, her pigtail bounces"
+      seconds: 4
+      loop: hold
+    panel: 3
+    camera: [0.5, 0.5, 1.0]
+    lines:
+      - {speaker: narrator, text: "But then, Leo did something cheeky.", focus: [0.5, 0.5, 1.08]}
+      - {speaker: leo, text: "Hee hee! Your hair is so curly! Boing, boing!", focus: [0.55, 0.45, 1.35], sfx: boing}
+      - {speaker: mia, text: "Ow!", focus: [0.8, 0.48, 1.6], effect: shake}
+
+  - id: 4
+    name: Mia asks him to stop
+    panel: 4
+    camera: [0.5, 0.5, 1.0]
+    lines:
+      - {speaker: mia, text: "Leo, please don't do that. It hurts. Pulling hair is not kind.", focus: [0.22, 0.66, 1.6]}
+      - {speaker: mia, text: "How would you feel if someone pulled your hair?", focus: [0.22, 0.66, 1.6]}
+      - {speaker: narrator, text: "Leo looked at Mia's face. She wasn't laughing. She was sad.", focus: [0.5, 0.5, 1.05]}
+
+  - id: 5
+    name: Leo apologises
+    panel: 4
+    camera: [0.5, 0.5, 1.05]
+    lines:
+      - {speaker: leo, text: "I would not like it at all. I'm sorry, Mia. I won't do it again.", focus: [0.78, 0.55, 1.65]}
+      - {speaker: mia, text: "Thank you for saying sorry, Leo. That was brave.", focus: [0.22, 0.66, 1.6]}
+      - {speaker: leo, text: "Umm, Mia? Can I tell you a secret? I don't really know my letters.", focus: [0.78, 0.55, 1.65]}
+      - {speaker: mia, text: "That's okay! I can help you. Let's learn together!", focus: [0.5, 0.5, 1.0], sfx: chime}
+
+  - id: 6
+    name: A for Apple
+    motion:
+      prompt: "Mia smiles and gestures towards the chalkboard while talking, Leo rests his chin on his hands and nods, both blink, gentle breathing, the apple drawing stays still"
+      seconds: 4
+      loop: pingpong
+    panel: 5
+    camera: [0.5, 0.5, 1.0]
+    sfx: pop
+    lines:
+      - {speaker: mia, text: "This is the letter A. A says ah, ah, ah. A is for Apple!", focus: [0.52, 0.35, 1.45]}
+      - {speaker: leo, text: "A for Apple! A crunchy, red apple!", focus: [0.75, 0.55, 1.5]}
+      - {speaker: mia, text: "Great job! Say it with me. A, A, Apple!", focus: [0.33, 0.55, 1.45]}
+      - {speaker: leo, text: "A, A, Apple!", focus: [0.6, 0.4, 1.2], sfx: ding, effect: sparkle}
+      - {speaker: mia, text: "Can you think of something else that starts with A?", focus: [0.33, 0.55, 1.45]}
+      - {speaker: leo, text: "Umm... Ant! A tiny little ant!", focus: [0.75, 0.55, 1.5]}
+      - {speaker: mia, text: "Yes! Ant starts with A too!", focus: [0.5, 0.5, 1.05]}
+
+  - id: 7
+    name: B for Ball
+    motion:
+      prompt: "Leo laughs with his eyes closed and pumps his fist in the air, Mia claps her hands happily"
+      seconds: 4
+      loop: hold
+    panel: 6
+    camera: [0.5, 0.5, 1.0]
+    sfx: pop
+    lines:
+      - {speaker: mia, text: "Next is the letter B. B says buh, buh, buh. B is for Ball!", focus: [0.62, 0.35, 1.45]}
+      - {speaker: leo, text: "B for Ball! I love playing ball! Bounce, bounce, ball!", focus: [0.3, 0.5, 1.45], sfx: boing}
+      - {speaker: mia, text: "What else starts with B?", focus: [0.8, 0.55, 1.5]}
+      - {speaker: leo, text: "Banana! Bus! And a big brown bear!", focus: [0.3, 0.5, 1.45]}
+      - {speaker: mia, text: "Yes! You're so good at this, Leo!", focus: [0.8, 0.55, 1.5], sfx: ding, effect: sparkle}
+
+  - id: 8
+    name: C for Cat
+    panel: 7
+    camera: [0.5, 0.5, 1.0]
+    sfx: pop
+    lines:
+      - {speaker: mia, text: "Now the letter C. C says cuh, cuh, cuh. C is for Cat!", focus: [0.55, 0.35, 1.5]}
+      - {speaker: leo, text: "C for Cat! Meow! Hello, little kitty!", focus: [0.28, 0.62, 1.45], sfx: meow}
+      - {speaker: mia, text: "What else starts with C?", focus: [0.8, 0.6, 1.5]}
+      - {speaker: leo, text: "Car! Cake! And cookies!", focus: [0.28, 0.62, 1.45]}
+      - {speaker: mia, text: "Yummy! Cake and cookies both start with C.", focus: [0.8, 0.6, 1.5]}
+      - {speaker: narrator, text: "The kitty purred. Even the cat was proud of Leo.", focus: [0.4, 0.55, 1.15], effect: sparkle}
+
+  - id: 9
+    name: Leo remembers A, B and C
+    panel: 8
+    camera: [0.5, 0.5, 1.0]
+    lines:
+      - {speaker: mia, text: "Okay, Leo. Let's see if you remember. What is A for?", focus: [0.85, 0.6, 1.6]}
+      - {speaker: leo, text: "A is for Apple!", focus: [0.37, 0.65, 2.0], sfx: ding}
+      - {speaker: mia, text: "What is B for?", focus: [0.85, 0.6, 1.6]}
+      - {speaker: leo, text: "B is for Ball!", focus: [0.52, 0.65, 2.0], sfx: ding}
+      - {speaker: mia, text: "And C?", focus: [0.85, 0.6, 1.6]}
+      - {speaker: leo, text: "C is for Cat! I did it! I really did it!", focus: [0.67, 0.65, 2.0], sfx: ding, effect: sparkle}
+
+  - id: 10
+    name: Friends
+    motion:
+      prompt: "Leo and Mia laugh together arm in arm and sway happily side to side, Leo shakes his raised fist with joy, trees sway gently in the breeze"
+      seconds: 5
+      loop: pingpong
+    panel: 9
+    camera: [0.5, 0.5, 1.0]
+    sfx: chime
+    lines:
+      - {speaker: leo, text: "Thank you, Mia. Learning is actually fun! Will you be my friend?", focus: [0.4, 0.4, 1.4]}
+      - {speaker: mia, text: "Of course! Friends help each other.", focus: [0.62, 0.4, 1.4], effect: sparkle}
+      - {speaker: narrator, text: "And from that day on, Leo and Mia were the very best of friends.", focus: [0.5, 0.45, 1.15]}
+      - {speaker: narrator, text: "Remember, everyone. A is for Apple, B is for Ball, and C is for Cat. And always be kind to your friends!", focus: [0.5, 0.55, 1.0]}
+      - {speaker: narrator, text: "Let's learn together and be good friends! See you next time!", focus: [0.5, 0.5, 1.06]}
